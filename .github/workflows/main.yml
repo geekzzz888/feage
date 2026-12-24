@@ -1,40 +1,30 @@
-name: Build Capacitor Android APK
+name: Build Android APK
 on:
   workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Setup JDK
+      - name: Setup JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: "17"
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install npm dependencies
-        run: npm install
+      - name: Grant execute permission
+        run: chmod +x gradlew
 
-      - name: Build web
-        run: npm run build
+      - name: Build debug APK
+        run: ./gradlew assembleDebug
 
-      - name: Cap sync
-        run: npx cap sync android
-
-      - name: Build APK
-        run: cd android && ./gradlew assembleDebug
-
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: feage-debug-apk
+          path: app/build/outputs/apk/debug/*.apk

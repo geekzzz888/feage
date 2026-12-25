@@ -2,8 +2,7 @@ plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
 }
-android.useAndroidX=true
-android.enableJetifier=true
+
 android {
    namespace "com.jinke1.feage"
     compileSdk 34

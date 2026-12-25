@@ -12,17 +12,30 @@ jobs:
       - name: Setup JDK 17
         uses: actions/setup-java@v5
         with:
-          distribution: temurin
-          java-version: "17"
+          java-version: '17'
+          distribution: 'temurin'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build debug APK
-        run: gradle assembleDebug
+      - name: Download face_landmarker.task
+        run: |
+          mkdir -p app/src/main/assets
+          MODEL_PATH="app/src/main/assets/face_landmarker.task"
+          if ! wget -q -O "$MODEL_PATH" "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"; then
+            echo "官方地址下载失败，切换 gh-proxy 中转"
+            wget -q -O "$MODEL_PATH" "https://gh-proxy.com/https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
+          fi
+          if [ ! -f "$MODEL_PATH" ]; then
+            echo "模型下载失败"
+            exit 1
+          fi
 
-      - name: Upload debug APK
+      - name: Build with gradlew
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: feage-debug-apk
+          name: debug-apk
           path: app/build/outputs/apk/debug/*.apk

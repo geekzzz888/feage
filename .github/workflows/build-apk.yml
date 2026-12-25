@@ -24,7 +24,9 @@ jobs:
         with:
           gradle-version: '8.0.2'
       - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+        env:
+          GRADLE_OPTS: -Xmx4g -XX:MaxMetaspaceSize=1g -Dorg.gradle.workers.max=1
+        run: gradle --no-daemon --max-workers=1 assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
